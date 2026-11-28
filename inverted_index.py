@@ -199,7 +199,6 @@ def build_index(folder_path, offload = 15000, anchor_batch_size = 25000):
     with open("url_doc_map.tsv", "w", encoding="utf-8") as url_map:
         for docid, url, content in read_data(folder_path):
             tokens, field_counts, anchors, title_text = process_html(content, url) # get tokens and field-counts
-            inverted_index.titles[docid] = title_text[:100] # restrict to 100 char
             token_counts = {} # dictionary to keep track of each token's freq {"token": 1}
        
             for token in tokens:
@@ -218,6 +217,8 @@ def build_index(folder_path, offload = 15000, anchor_batch_size = 25000):
             for gram in ngram(tokens, 2) + ngram(tokens, 3):
                 token_counts[gram] = token_counts.get(gram, 0) + 1   
 
+            inverted_index.titles[docid] = title_text[:100] # restrict to 100 char
+            
             # add the document's tokens to the inverted index
             inverted_index.add_posting(url, docid, token_counts, field_counts)
             normalized = normalize_url(url)
