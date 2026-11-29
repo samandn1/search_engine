@@ -48,9 +48,5 @@ if query:
         st.caption(f'Found {len(results)} results for "{query}" in {elapsed_ms:.1f} ms')
 
         for r, posting in enumerate(results[:15], 1):
-            #url = doc_urls.get(posting.docid)
             show_results(r, posting.docid, doc_urls, titles)
-            #st.markdown(f'{r} [{url}]')
-            #st.markdown(f'{r} [{title}]')
-            #st.caption(f'{r["url"]}: score: {r["score"]}')
-    #st.write(f'Searching for: {query}') 
+             
