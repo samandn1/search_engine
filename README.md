@@ -60,35 +60,38 @@ python search.py
  ----------------------------------------
 ##         BUILDING INVERTED INDEX
  ----------------------------------------
-We built our inverted index by processing the JSON documents in the DEV dataset, 
+- The inverted index was built by processing the JSON documents in the DEV dataset, 
 extracting HTML content using BeautifulSoup, and tokenizing the text through lowercasing, 
 alphanumeric filtering, and Porter stemming. 
-We also generated 2-grams and 3-grams to support phrase-based searching. 
-Each unique token was mapped to a posting list containing the document ID, term frequency, 
-and HTML field information, such as title, headings, and bold text. To improve search relevance, 
-we also extracted anchor text from hyperlinks and incorporated it into the final index. 
-We implemented exact and near-duplicate detection to avoid indexing redundant pages. 
-To maintain a small memory footprint, we periodically saved partial indexes to disk after 
+- It generates 2-grams and 3-grams to support phrase-based searching. 
+- Each unique token was mapped to a posting list containing the document ID, term frequency, 
+and HTML field information, such as title, headings, and bold text. 
+- To improve search relevance, the anchor text was extracted from hyperlinks and incorporated it into the final index. 
+- Exact and near-duplicate detection was implemented to avoid indexing redundant pages. 
+- To maintain a small memory footprint, partial indexes were periodically saved to disk after 
 processing 15,000 accepted documents and cleared the in-memory postings.
-We merged the partial indexes in smaller batches, combining their sorted postings into a single 
+- We merged the partial indexes in smaller batches, combining their sorted postings into a single 
 index without loading all the files into memory at once.
 
 
 ----------------------------------------
 ##                SEARCHING
 ----------------------------------------
-We implemented search by tokenizing and stemming the user's query using the same
-preprocessing techniques used during indexing. We used the lexicon to retrieve
+- Implemented search by tokenizing and stemming the user's query using the same
+preprocessing techniques used during indexing. 
+- Used the lexicon to retrieve
 posting lists directly from the index without loading the entire index into memory.
-We sorted the posting lists by length and intersected them to retrieve documents
+- Sorted the posting lists by length and intersected them to retrieve documents
 containing the query terms using Boolean AND retrieval.
-To improve ranking, we implemented weighted TF-IDF scoring, assigning higher
+- To improve ranking, we implemented weighted TF-IDF scoring, assigning higher
 importance to terms appearing in titles, headings, bold text, and anchor text.
-We assigned weights of 4 to titles, 3 to h1 headings, 2 to h2 headings,
+- Assigned weights of 4 to titles, 3 to h1 headings, 2 to h2 headings,
 1.5 to h3 headings, 1 to bold text, and 2 to anchor text.
-We used logarithmic term frequency and inverse document frequency to calculate
-relevance scores. We also applied document length normalization to reduce bias
-toward longer documents. Finally, we sorted the matching documents by their
+- Used logarithmic term frequency and inverse document frequency to calculate
+relevance scores. 
+- Also applied document length normalization to reduce bias
+toward longer documents. 
+- Finally, we sorted the matching documents by their
 relevance scores to return the highest-ranked results first.
 
 ----------------------------------------
@@ -96,12 +99,13 @@ relevance scores to return the highest-ranked results first.
 ----------------------------------------
 ###           ANCHOR TEXT INDEXING
  ----------------------------------------
-We built our anchor text index alongside the main inverted index to avoid parsing HTML documents twice. 
-During indexing, we extracted anchor text and stored its tokens with their target URLs and frequencies, 
-since the target documents might not have been indexed yet. After processing all documents, we used a 
-URL-to-document ID mapping to associate anchor text with indexed pages, discarding references to documents 
-that were not included in the index. We then sorted the anchor records by token and document ID, combining 
-duplicate entries and their frequencies. Finally, we merged the anchor index with the main inverted index, 
+- Built our anchor text index alongside the main inverted index to avoid parsing HTML documents twice. 
+- During indexing, we extracted anchor text and stored its tokens with their target URLs and frequencies, 
+since the target documents might not have been indexed yet. 
+- After processing all documents, we used a  URL-to-document ID mapping to associate anchor text with indexed pages, discarding references to documents that were not included in the index. 
+- We then sorted the anchor records by token and document ID, combining 
+duplicate entries and their frequencies. 
+- Finally, we merged the anchor index with the main inverted index, 
 adding anchor text counts to the corresponding postings while maintaining a memory-efficient indexing process.
 
 
@@ -127,8 +131,6 @@ individual words.
 ----------------------------------------
 ###                 WEB GUI
  ----------------------------------------
-
-## Web Interface (Streamlit)
 
 The search engine has a browser-based interface built with [Streamlit](https://streamlit.io/). It is an optional front end: all indexing and ranking logic lives in `search.py` and `inverted_index.py`, and `app.py` only loads the built index and displays results.
 
