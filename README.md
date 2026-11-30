@@ -1,9 +1,9 @@
-Assignment 3: Search Engine (Developer Version)
+# Assignment 3: Search Engine (Developer Version)
 Group Name: GAS 
 Samantha Nguyen, Alisha Mishra, Gracy Sutaria, Nada Eldin
 
  ----------------------------------------
-#               HOW TO RUN
+##               HOW TO RUN
  ----------------------------------------
 
 The search engine runs in two stages.
@@ -58,7 +58,7 @@ python search.py
 ```
 
  ----------------------------------------
-#         BUILDING INVERTED INDEX
+##         BUILDING INVERTED INDEX
  ----------------------------------------
 We built our inverted index by processing the JSON documents in the DEV dataset, 
 extracting HTML content using BeautifulSoup, and tokenizing the text through lowercasing, 
@@ -75,7 +75,7 @@ index without loading all the files into memory at once.
 
 
 ----------------------------------------
-#                SEARCHING
+##                SEARCHING
 ----------------------------------------
 We implemented search by tokenizing and stemming the user's query using the same
 preprocessing techniques used during indexing. We used the lexicon to retrieve
@@ -92,10 +92,9 @@ toward longer documents. Finally, we sorted the matching documents by their
 relevance scores to return the highest-ranked results first.
 
 ----------------------------------------
-#              EXTRA CREDIT 
+##              EXTRA CREDIT 
 ----------------------------------------
-----------------------------------------
-#           ANCHOR TEXT INDEXING
+###           ANCHOR TEXT INDEXING
  ----------------------------------------
 We built our anchor text index alongside the main inverted index to avoid parsing HTML documents twice. 
 During indexing, we extracted anchor text and stored its tokens with their target URLs and frequencies, 
@@ -107,22 +106,50 @@ adding anchor text counts to the corresponding postings while maintaining a memo
 
 
 ----------------------------------------
-#                N GRAMS
+###                N GRAMS
 ----------------------------------------
-
+The index stores 2-grams and 3-grams (two word or three word phrases)
+For every page, the n-grams are counted and stored in the inverted_index with their frequencey.
+When two or three word phrases are queried, the search engine checks if the page contains ALL of the terms in the correct order (consecutive order). If there are no matching results, the search engine will search using each 
+individual words. 
+*Tradeoff:* N-grams make the index much larger. However, pages that contain the exact phrases rank higher in searches. 
 
  ----------------------------------------
-#             DUPLICATE PAGES
- ----------------------------------------
-
-
-----------------------------------------
-#             WORD POSITIONS
-----------------------------------------
-
-
-----------------------------------------
-#                 WEB GUI
+###             DUPLICATE PAGES
  ----------------------------------------
 
 
+----------------------------------------
+###             WORD POSITIONS
+----------------------------------------
+
+
+----------------------------------------
+###                 WEB GUI
+ ----------------------------------------
+
+## Web Interface (Streamlit)
+
+The search engine has a browser-based interface built with [Streamlit](https://streamlit.io/). It is an optional front end: all indexing and ranking logic lives in `search.py` and `inverted_index.py`, and `app.py` only loads the built index and displays results.
+
+1. Build the index first (see **How to Run** above). The app needs `index.txt`, `lexicon.json`, `doc.json`, `doc_lengths.json`, and `titles.json`.
+2. From the project folder, run:
+
+   ```bash
+   streamlit run app.py
+   ```
+
+3. Open `http://localhost:8501` if the browser doesn't open automatically.
+
+### Using it
+
+- Type a query in the search box and press Enter.
+- Each result shows the **page title** (clickable) and its **URL**.
+- The caption above the results shows how many pages matched and how long the search took (in milliseconds).
+
+### How it works
+
+- On startup, the app loads the lexicon, document map, titles, and document lengths into memory once (cached with `@st.cache_resource`). 
+- Postings lists are read from `index.txt` on disk by byte offset, so the full index is never held in memory.
+- For each query, `app.py` calls `search.search()`, which returns documents ranked by TF-IDF. The app then looks up each document's URL and title by its document ID.
+- Only the top results are rendered, which keeps the page fast.
