@@ -236,3 +236,4 @@ partial_anchors_*.tsv
 anchor_index.txt
 index_base.txt
 url_doc_map.tsv
+lexicon.txt

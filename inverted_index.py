@@ -300,7 +300,9 @@ def build_lexicon(index_file):
     # Store token and its byte position
     # Save lexicon to a JSON file
     # Read fixed-size blocks so long posting lines do not fill RAM.
-    lexicon = {}
+    lexicon = [] # every 100th token and its spot in lexicon.txt (only this is loaded by search)
+    count = 0
+    out = open("lexicon.txt", "wb") # full lexicon on disk
     with open(index_file, "rb") as f:
         position = 0
         line_start = 0
@@ -313,7 +315,10 @@ def build_lexicon(index_file):
             for b in block:
                 if reading_token:
                     if b == 32:
-                        lexicon[token_bytes.decode("utf-8")] = line_start
+                        if count % 500 == 0:
+                            lexicon.append([token_bytes.decode("utf-8"), out.tell()])
+                        out.write(bytes(token_bytes) + b"\t" + str(line_start).encode() + b"\n")
+                        count += 1
                         token_bytes.clear()
                         reading_token = False
                     elif b == 10:
@@ -325,21 +330,45 @@ def build_lexicon(index_file):
                     reading_token = True
                     line_start = position + 1
                 position += 1
+    out.close()
     with open("lexicon.json", "w", encoding="utf-8") as f:
         json.dump(lexicon, f)
     return lexicon
 
+def lookup(token, lexicon):
+    # lexicon = every 500th token and where it is in lexicon.txt
+    # find the last of those tokens that comes before (or is) the token
+    start = None
+    for lexicon_token, position in lexicon:
+        if lexicon_token > token:
+            break
+        start = position
+    if start is None:
+        return None
+
+    # jump there in lexicon.txt and read forward until we find the token
+    with open("lexicon.txt", "rb") as f:
+        f.seek(start)
+        for _ in range(500):
+            line = f.readline()
+            if not line:
+                break
+            current, offset = line.rstrip(b"\n").split(b"\t")
+            if current.decode("utf-8") == token:
+                return int(offset)
+    return None
 
 def get_postings(token, lexicon, index_file):
     # Given a specific token, get its postings list from the inverted_index file
 
     # Check if token exists
-    if token not in lexicon:
+    offset = lookup(token, lexicon)
+    if offset is None:
         return []
 
     # Open index in binary mode
     with open(index_file, "rb") as f:
-        f.seek(lexicon[token]) # Jump to the token's location
+        f.seek(offset) # Jump to the token's location # Jump to the token's location
         line = f.readline().decode("utf-8") # Read that token's line
 
     parts = line.strip().split(" ", 1) # Separate token from its postings

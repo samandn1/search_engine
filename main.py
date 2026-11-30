@@ -20,7 +20,7 @@ def main():
 
    # Test lexicon
     print("Lexicon entries:", len(lexicon))
-    print("Academia offset:", lexicon.get("academia"))
+    print("Academia offset:", inverted_index.lookup("academia", lexicon))
 
     # Test get_postings()
     postings = inverted_index.get_postings("academia", lexicon, "index.txt")
