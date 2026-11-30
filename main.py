@@ -1,12 +1,16 @@
 import inverted_index 
 import search
 
+from anchor_index import build_anchor_index, merge_anchor_with_main
+
 def main():
 
-    index, partial_index_files = inverted_index.build_index("DEV")
+    index, partial_index_files, partial_anchor_files = inverted_index.build_index("DEV", offload=5000)
 
-    unique_tokens = inverted_index.merge_partial_indexes(partial_index_files, "index.txt")
-    index.save_documents()
+    inverted_index.merge_partial_indexes(partial_index_files, "main_index.txt")
+    build_anchor_index(partial_anchor_files, "url_doc_map.tsv", "anchor_index.txt")
+    unique_tokens = merge_anchor_with_main("main_index.txt", "anchor_index.txt", "index.txt")
+    
 
     inverted_index.report(len(index.doc), unique_tokens, "index.txt")
 

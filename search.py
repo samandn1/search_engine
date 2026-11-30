@@ -116,6 +116,9 @@ def rank(result, all_postings, num_docs, doc_lengths=None):
     if doc_lengths is not None:
         for docid in scores:
             scores[docid] /= doc_lengths[str(docid)]
+    
+    # proximity boost for the top pages (lecture 23: query term proximity)
+    add_proximity_boost(scores, all_postings)
     # Return matching documents from highest to lowest score
     return sorted(
         result,
@@ -123,6 +126,56 @@ def rank(result, all_postings, num_docs, doc_lengths=None):
         reverse=True
     )
 
+PROXIMITY_TOP_K = 50   # only re-score the top 50 pages (keeps queries fast)
+PROXIMITY_WEIGHT = 0.5 # max boost: +50% when the query words are next to each other
+
+def add_proximity_boost(scores, all_postings):
+    # boost pages where the query words appear close together
+    # only single words have positions, n-gram postings are skipped
+    word_postings = [plist for plist in all_postings if any("pos" in p.fields for p in plist)]
+    if len(word_postings) < 2:
+        return  # needs at least 2 query words
+
+    top_docs = sorted(scores, key=scores.get, reverse=True)[:PROXIMITY_TOP_K]
+
+    for docid in top_docs:
+        # positions of each query word in this page
+        positions = []
+        for plist in word_postings:
+            for p in plist:
+                if p.docid == docid:
+                    if "pos" in p.fields:  # anchor-only postings have no positions
+                        positions.append([int(x) for x in p.fields["pos"].split(",")])
+                    break
+        if len(positions) < len(word_postings):
+            continue
+
+        window = smallest_window(positions)
+        # ratio is 1 when the words are adjacent, smaller the further apart
+        ratio = len(positions) / window
+        scores[docid] *= 1 + PROXIMITY_WEIGHT * ratio
+
+def smallest_window(positions):
+    # smallest span of words containing every query word at least once
+    events = sorted((pos, i) for i, plist in enumerate(positions) for pos in plist)
+    counts = [0] * len(positions)
+    covered = 0
+    best = float("inf")
+    left = 0
+    for right in range(len(events)):
+        pos, i = events[right]
+        if counts[i] == 0:
+            covered += 1
+        counts[i] += 1
+        # shrink from the left while every word is still covered
+        while covered == len(positions):
+            best = min(best, pos - events[left][0] + 1)
+            left_word = events[left][1]
+            counts[left_word] -= 1
+            if counts[left_word] == 0:
+                covered -= 1
+            left += 1
+    return best
 
 # def test_intersect():
 #     postings1 = [Posting(1, 1, {}), Posting(2, 2, {}), Posting(3, 1, {})]

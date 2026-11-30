@@ -41,13 +41,17 @@ class InvertedIndex:
         # collect tiles of each url
         self.titles = {}
 
-    def add_posting(self, url, docID, token_counts, field_counts):
+    def add_posting(self, url, docID, token_counts, field_counts, token_positions=None):
         self.doc[docID] = url
         # length of the document's tf vector: sqrt(sum of (1 + log(tf))^2)
         self.doc_lengths[docID] = math.sqrt(sum((1 + math.log(freq)) ** 2 for freq in token_counts.values()))
         for token, freq in token_counts.items():
             # get the field counts for current token
-            fields = field_counts.get(token, {})
+            fields = dict(field_counts.get(token, {}))
+
+            # store the token's positions as a comma separated string
+            if token_positions and token in token_positions:
+                fields["pos"] = ",".join(map(str, token_positions[token]))
 
             # create positng object for each token and add it to the index
             posting = Posting(docID, freq, fields) 
@@ -200,11 +204,17 @@ def build_index(folder_path, offload = 15000, anchor_batch_size = 25000):
         for docid, url, content in read_data(folder_path):
             tokens, field_counts, anchors, title_text = process_html(content, url) # get tokens and field-counts
             token_counts = {} # dictionary to keep track of each token's freq {"token": 1}
+            token_positions = {} # where each token appears in the page {"token": [3, 17, 40]}
        
-            for token in tokens:
+            for position, token in enumerate(tokens):
                 if token not in token_counts:  # create a new key value pair for a new token
                     token_counts[token] = 0
                 token_counts[token] += 1 # increment the freq
+
+                # record this token's position (word number) in the page
+                if token not in token_positions:
+                    token_positions[token] = []
+                token_positions[token].append(position)
 
             if docid % 1000 == 0:  # PROGRESS MARKERS delete later
                 print(f"Processed {docid} documents", flush=True)
@@ -220,7 +230,7 @@ def build_index(folder_path, offload = 15000, anchor_batch_size = 25000):
             inverted_index.titles[docid] = title_text[:100] # restrict to 100 char
             
             # add the document's tokens to the inverted index
-            inverted_index.add_posting(url, docid, token_counts, field_counts)
+            inverted_index.add_posting(url, docid, token_counts, field_counts, token_positions)
             normalized = normalize_url(url)
             if normalized is not None:
                 url_map.write(f"{normalized}\t{docid:012d}\n")
