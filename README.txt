@@ -121,12 +121,20 @@ individual words.
  ----------------------------------------
 ###             DUPLICATE PAGES
  ----------------------------------------
-
+We incorporated our simhash from Assignment 2 to detect duplicate pages.
+Exact duplicates are found by computing an md5 checksum of each page's tokens. If the checksum has already been seen, the page is skipped.
+Near duplicates are found with simhash. 
+Each page gets a 32-bit fingerprint built from its word frequencies, and a page is skipped if its fingerprint matches one of the last 1000 indexed pages in at least 30 of 32 bits. 
+Stopwords are ignored when computing the fingerprint (but still kept in the index). This requires stopwords.txt in the project folder.
+About 5,400 exact and 13,200 near duplicates were skipped, leaving 36,790 indexed pages. 
 
 ----------------------------------------
 ###             WORD POSITIONS
 ----------------------------------------
-
+Each posting stores the positions where the word appears in the page, inside the fields (ex. 3:2:{"title":1,"pos":"8,10"}).
+During ranking, the top 50 results get a proximity boost based on the smallest window of words that contains every query word.
+ Pages where the query words are closer together get up to a 1.5x score boost.
+*Tradeoff:* Positions make the index larger. They mainly help queries whose words are not next to each other in the page (ex. "cristina software").
 
 ----------------------------------------
 ###                 WEB GUI
