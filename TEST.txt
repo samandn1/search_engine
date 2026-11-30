@@ -1,0 +1,148 @@
+Assignment 3: Search Engine (Developer Version)
+Group Name: GAS
+
+QUERY EVALUATION
+
+We evaluated 20 queries using the original search engine and the updated
+search engine on the DEV dataset. Ten queries were selected because their
+initial rankings were poor, and ten because their initial results were
+relatively relevant. We inspected the top five returned URLs and measured
+query execution time. Relevance judgments were qualitative and based on
+URLs rather than formal relevance labels.
+
+INITIALLY POOR-PERFORMING QUERIES
+
+1. cristina lopes
+   The original results included other researchers' pages and duplicate
+   URLs. The updated results removed visible duplicate variants and
+   included related research and news pages, but the official faculty
+   profile was still absent from the top five. Ranking remains imperfect.
+
+2. machine learning
+   The original results included a Maven text file and duplicate pages.
+   The updated results included machine learning dataset directories,
+   although two image-detail pages ranked first. Relevance improved but
+   the top results could still be better.
+
+3. ACM
+   The original results primarily returned publication lists instead of
+   the intended UCI ACM student organization. The updated results included
+   ACM-related news but still did not prioritize the student organization.
+
+4. master of software engineering
+   The original results included unrelated text files and directories.
+   The updated engine ranked the official MSWE website first and the
+   Informatics MSWE program page second, substantially improving relevance.
+
+5. human computer interaction
+   The original results were dominated by bibliographies and publications.
+   The updated results prioritized HCI course materials, including an
+   introductory HCI course-notes page.
+
+6. computer science
+   The original results primarily contained bibliographies and repeated
+   URLs. The updated results included introductory course information and
+   the official graduate computer science programs page. The department
+   homepage was still absent from the top five.
+
+7. data science
+   The original results included unrelated text files and repeated pages.
+   The updated results included data science news, research and course
+   materials, improving topical relevance.
+
+8. information retrieval
+   The original results contained several variants of the same research
+   group page. The updated results included information retrieval research
+   and an Informatics 141 course references page.
+
+9. software engineering requirements
+   The original results included unrelated text files and general
+   publications. The updated results prioritized software engineering
+   degree requirements and relevant course syllabi.
+
+10. ICS course schedule
+    The original results included unrelated text files and individual
+    course pages. The updated results primarily contained individual
+    course materials. The general course schedule was still not among
+    the top five, so this query remains an area for improvement.
+
+INITIALLY GOOD-PERFORMING QUERIES
+
+11. Donald Bren
+    The original results included Bren-related news and Bren Hall pages.
+    The updated results retained Bren-related pages, but some less directly
+    relevant personal pages ranked highly.
+
+12. academic advising
+    The original results included relevant undergraduate advising pages.
+    The updated results ranked the Student Affairs Office first and also
+    returned advising appointment information.
+
+13. informatics
+    The original results included Informatics directories and faculty
+    pages. The updated results included related research pages but also
+    less useful publication and technical endpoint URLs. Ranking declined.
+
+14. computer science faculty
+    The original results included faculty directories and department
+    information. The updated results included the Computer Science
+    homepage and department pages but not a direct faculty directory
+    in the top five. Relevance was partially preserved.
+
+15. David Eppstein
+    Both versions returned pages associated with David Eppstein. The
+    updated results primarily contained his publication pages, preserving
+    topical relevance, although his homepage was no longer in the top five.
+
+16. Rina Dechter
+    Both versions returned pages associated with Rina Dechter. The updated
+    results included her course materials and publications, preserving
+    topical relevance.
+
+17. ICS student affairs
+    The original results included relevant undergraduate resources. The
+    updated results included honors contact information, petitions and
+    undergraduate programs, but did not prioritize the Student Affairs
+    Office itself.
+
+18. Mondego research group
+    Both versions returned the official Mondego research group homepage.
+    Its rank changed from first to second, while the updated results
+    also included related research datasets.
+
+19. David Eppstein publications
+    Both versions returned relevant publication pages. The updated top
+    five results were all from David Eppstein's publication directory.
+
+20. UCI informatics faculty
+    The original results included ICS and Informatics faculty directories.
+    The updated results included faculty pages for related programs but
+    did not prioritize the main Informatics faculty directory. Ranking
+    declined for this query.
+
+IMPROVEMENTS TO THE SEARCH ENGINE
+
+We introduced weighted TF-IDF ranking to give additional importance to
+terms appearing in titles, headings, bold text and incoming anchor text.
+We also applied document length normalization to reduce bias toward
+longer documents. Bigrams and trigrams were added to support phrase-based
+retrieval, with fallback to individual query terms when phrase retrieval
+returned no results. Exact and near-duplicate detection reduced redundant
+indexed documents. These changes were designed to improve relevance across
+queries rather than introduce query-specific rules.
+
+The updated index contained 36,790 documents after removing 5,361 exact
+and 13,242 near duplicates. The combined changes improved several initially
+poor queries, particularly master of software engineering, human computer
+interaction and software engineering requirements. Several initially good
+queries retained relevant results, although some faculty and navigational
+queries declined in ranking quality. The results suggest that further
+ranking refinement would be beneficial for those queries.
+
+EFFICIENCY
+
+All 20 queries completed below the 300 ms target in both test runs. The
+updated engine completed all 20 queries in under 42 ms, and 18 of the 20
+queries were faster than in the original run. These are individual timing
+observations, not repeated benchmark averages. The improvements were tested
+together, so the individual contribution of each feature was not isolated.
