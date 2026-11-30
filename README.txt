@@ -32,13 +32,20 @@
 # ----------------------------------------
 #                SEARCHING
 # ----------------------------------------
-#
-#
-#
-#
-#
-#
-#
+#We implemented search by tokenizing and stemming the user's query using the same
+preprocessing techniques used during indexing. We used the lexicon to retrieve
+posting lists directly from the index without loading the entire index into memory.
+We sorted the posting lists by length and intersected them to retrieve documents
+containing the query terms using Boolean AND retrieval.
+To improve ranking, we implemented weighted TF-IDF scoring, assigning higher
+importance to terms appearing in titles, headings, bold text, and anchor text.
+We assigned weights of 4 to titles, 3 to h1 headings, 2 to h2 headings,
+1.5 to h3 headings, 1 to bold text, and 2 to anchor text.
+We used logarithmic term frequency and inverse document frequency to calculate
+relevance scores. We also applied document length normalization to reduce bias
+toward longer documents. Finally, we sorted the matching documents by their
+relevance scores to return the highest-ranked results first.
+
 
 
 
