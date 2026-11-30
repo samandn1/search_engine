@@ -1,6 +1,6 @@
 Assignment 3: Search Engine (Developer Version)
 Group Name: GAS
-
+# Nada Eldin, Alisha Mishra, Gracy Sutaria, Samantha Nguyen
 QUERY EVALUATION
 
 We evaluated 20 queries using the original search engine and the updated
