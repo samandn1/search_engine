@@ -9,12 +9,7 @@ import duplicates
 from anchor_index import extract_anchors, AnchorCollector, normalize_url, merge_main_partials
 
 stemmer = PorterStemmer()
-# To Do:
-# Fetch all local documents 
-# Parse json and extract text
-# Tokenize text 
-# Create a dictionary of terms and their corresponding document IDs
-# Map with tokens as the keys and a list of corresponding postings.
+
 
 class Posting:
     def __init__(self, docid, freq, fields):
@@ -393,45 +388,3 @@ def get_urls(postings, doc_urls, k=5):
         urls.append(doc_urls[str(posting.docid)])
     return urls
 
-
-
-
-
-# def test_fields():
-#     html = """
-#     <html>
-#         <head>
-#             <title>Cat Dog</title>
-#         </head>
-#         <body>
-#             <h1>Cat Dog</h1>
-#             <p>Raining cats and dogs.</p>
-#             <b>Cat Dog</b>
-#         </body>
-#     </html>
-#     """
-
-#     tokens, field_counts = process_html(html)
-#     print("tokens: ", tokens)
-#     print("Field counts: ", field_counts)
-
-#     token_counts = {}
-#     for token in tokens:
-#         token_counts[token] = token_counts.get(token, 0) + 1
-
-#     #test add_posting()
-#     index = InvertedIndex()
-#     index.add_posting(
-#         "https://example.com",
-#         1,
-#         token_counts,
-#         field_counts
-#     )
-
-#     posting = index.index["cat"][0]
-    
-#     print("docid: ", posting.docid)
-#     print("freq: ", posting.freq)
-#     print("fields: ", posting.fields)
-
-# test_fields()
