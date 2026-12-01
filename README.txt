@@ -14,7 +14,7 @@ The search engine runs in two stages.
 
 Install the dependencies:
 ```bash
-pip install streamlit beautifulsoup4
+pip install streamlit beautifulsoup4 nltk
 ```
 
 Put the 'DEV' folder containing the crawled pages in build_index(), located in main,py
@@ -69,7 +69,7 @@ and HTML field information, such as title, headings, and bold text.
 - To improve search relevance, the anchor text was extracted from hyperlinks and incorporated it into the final index. 
 - Exact and near-duplicate detection was implemented to avoid indexing redundant pages. 
 - To maintain a small memory footprint, partial indexes were periodically saved to disk after 
-processing 15,000 accepted documents and cleared the in-memory postings.
+processing 5,000 accepted documents and cleared the in-memory postings.
 - We merged the partial indexes in smaller batches, combining their sorted postings into a single 
 index without loading all the files into memory at once.
 
